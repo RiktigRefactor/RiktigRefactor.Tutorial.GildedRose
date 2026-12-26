@@ -33,8 +33,7 @@ class GildedRose(object):
                         pass
                     if item.sell_in < 0:
                         if item.quality > 0:
-                            if False:
-                                item.quality = item.quality - 1
+                            pass
                 else:
                     if item.quality > 0:
                         if name != "Sulfuras, Hand of Ragnaros":
