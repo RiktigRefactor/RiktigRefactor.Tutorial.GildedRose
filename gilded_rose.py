@@ -29,7 +29,7 @@ class GildedRose(object):
                     if item.sell_in < 0:
                         item.quality = item.quality - item.quality
                 else:
-                    if name != "Backstage passes to a TAFKAL80ETC concert":
+                    if True:
                         if item.quality > 0:
                             if name != "Sulfuras, Hand of Ragnaros":
                                 item.quality = item.quality - 1
