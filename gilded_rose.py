@@ -40,8 +40,7 @@ class GildedRose(object):
                     item.sell_in = item.sell_in - 1
                     if item.sell_in < 0:
                         if item.quality > 0:
-                            if True:
-                                item.quality = item.quality - 1
+                            item.quality = item.quality - 1
 
 
 class Item:
