@@ -11,7 +11,7 @@ class GildedRose(object):
             if name == "Aged Brie":
                 if item.quality < 50:
                     item.quality = item.quality + 1
-                if name != "Sulfuras, Hand of Ragnaros":
+                if True:
                     item.sell_in = item.sell_in - 1
                 if item.sell_in < 0:
                     if name != "Aged Brie":
