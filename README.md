@@ -16,7 +16,8 @@ You will learn:
 
 ## Install
 
-You need [Node.js](https://nodejs.org/) 22 or later, Python 3.9 or later, and Git.
+You need [Node.js](https://nodejs.org/) 22 or later, Python 3.13, and Git.
+The file [riktig.toml](riktig.toml) names the version of Python; if you have another one, from 3.9 on, write it there and commit that change before you start.
 The commands are for a Unix shell; on Windows, use Git Bash, and `python` where the pages say `python3`.
 
 ```shell
