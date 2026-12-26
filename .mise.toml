@@ -1,0 +1,27 @@
+[tools]
+python = "3.13"
+node = "24"
+ruff = "0.17.8"
+"npm:markdownlint-cli2" = "0.25.0"
+
+[tasks.build-and-test]
+description = "Check the scripts, run the tests, and follow the tutorial"
+run = [
+  "ruff check scripts test_gilded_rose.py",
+  "markdownlint-cli2",
+  "python -m unittest",
+  "python scripts/replay.py",
+]
+
+[tasks.tidy-code]
+description = "Format the scripts and pages, and write the output of the commands into the pages"
+run = [
+  "ruff check --fix scripts test_gilded_rose.py",
+  "ruff format --line-length 100 scripts test_gilded_rose.py",
+  "markdownlint-cli2 --fix",
+  "python scripts/replay.py --update",
+]
+
+[tasks.update-solution]
+description = "Make the branch solution anew by following the tutorial"
+run = "python scripts/replay.py --write-solution"
