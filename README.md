@@ -20,11 +20,8 @@ You need [Node.js](https://nodejs.org/) 22 or later, Python 3.9 or later, and Gi
 The commands are for a Unix shell; on Windows, use Git Bash, and `python` where the pages say `python3`.
 
 ```shell
-npm install -g https://github.com/RiktigRefactor/RiktigRefactor.Python/archive/refs/heads/main.tar.gz
+npm install -g riktig-py
 ```
-
-This installs the newest code from GitHub.
-The usual way is `npm install -g riktig-py`, but the released version 0.2.0 does not have all the refactorings of this tutorial yet.
 
 Then clone this repo, and make a branch for your work:
 

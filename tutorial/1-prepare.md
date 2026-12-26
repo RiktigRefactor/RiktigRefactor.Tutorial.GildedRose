@@ -88,17 +88,18 @@ This is the usual way on from a refusal: read the suggestion, and do another ref
 ## The third refusal
 
 Do what it says.
-`--all` replaces every `item.name` in the method:
+The pattern gives the first `item.name`, and each `--also` gives another one, from line and column to line and column:
 
 ```shell
 riktig-py extract-variable --experimental --file gilded_rose.py \
   --selection-pattern 'if (item\.name) != "Aged Brie" and' \
-  --new-name name --all
+  --also 10:45-10:54 --also 12:24-12:33 --also 17:24-17:33 --also 24:16-24:25 \
+  --also 27:20-27:29 --also 28:24-28:33 --also 30:32-30:41 \
+  --new-name name
 ```
 
 ```text
 refused [expression-not-stable] (gilded_rose.py:10:16): Additional occurrences are replaced for a literal (a number, string, bytes, True, False, None, ..., or a tuple of these) or a name that nothing can rebind; anything else may give another value or object each time it is evaluated, which allowFewerEvaluations accepts.
-  suggestion: To have one place to change the expression, make it a function that each occurrence calls with the values of that moment: `riktig-py extract-iife --workspace /home/you/RiktigRefactor.Tutorial.GildedRose --file gilded_rose.py --range 10:16-10:25 --new-name name --all`
 ```
 
 Refused again.
@@ -113,7 +114,7 @@ riktig-py explain-refusal expression-not-stable
 ```text
 expression-not-stable
 
-Extract Variable with additional occurrences, or all of them: the selection is not a literal, a name that nothing can rebind, or a lambda that is called at once everywhere, and `allowFewerEvaluations` is not given; or, also with that option, the function assigns or deletes a variable that the expression reads, where that can run between the first occurrence and the last; with `allOccurrences`, also when it visibly changes an object that the expression reads there, as `prices[0] = 0` or `prices.append(1)` does for `sum(prices)`.
+Extract Variable with additional occurrences, or all of them: the selection is not a literal, a name that nothing can rebind, or a lambda that is called at once everywhere, and `allowFewerEvaluations` is not given; or, also with that option, the function assigns or deletes a variable that the expression reads, where that can run between the first occurrence and the last; with `allOccurrences`, also when anything there is not known to leave the objects that the expression reads alone, such as `prices.append(1)`, or a call of a parameter or of another library, for `sum(prices)`.
 
 What to do:
 - Give each occurrence a call of one function, which is evaluated with the values of that moment: `extract-iife --all --new-name NAME`.
@@ -123,13 +124,17 @@ What to do:
 
 Now it is your turn to think, because you may know something that the tool cannot prove:
 
-- The suggestion, a function that reads the name each time, would be safe, but we want a variable.
+- The first advice, a function that reads the name each time, would be safe, but we want a variable.
 - The method assigns `item.quality` and `item.sell_in`, but never `item.name`.
 - `Item` is a plain class, at the end of the file, and its `name` is a plain attribute.
 
 So the name cannot change while the method works on an item, and reading it once is fine.
 An `--allow-...` option tells the tool to accept exactly this one risk: `allowFewerEvaluations` in the text is `--allow-fewer-evaluations` on the command line.
 Everything else is still checked.
+
+There is also `--all`, which finds the places by itself.
+It is stricter: it refuses here even with the option, because it does not know that the code between the places leaves the name alone.
+So here you name the places yourself.
 
 If you were not sure, you would stop here.
 Do not make the change by hand instead: it has the same risk, and nobody checks the rest.
@@ -139,13 +144,14 @@ Do not make the change by hand instead: it has the same risk, and nobody checks 
 ```shell
 riktig-py extract-variable --experimental --file gilded_rose.py \
   --selection-pattern 'if (item\.name) != "Aged Brie" and' \
-  --new-name name --all --allow-fewer-evaluations
+  --also 10:45-10:54 --also 12:24-12:33 --also 17:24-17:33 --also 24:16-24:25 \
+  --also 27:20-27:29 --also 28:24-28:33 --also 30:32-30:41 \
+  --new-name name --allow-fewer-evaluations
 ```
 
 The output is a diff, which starts like this:
 
 ```diff
-all 8 occurrences in the function
 warning [fewer-evaluations]: The expression is now evaluated once where it was evaluated at each occurrence, so the program can behave differently.
 --- a/gilded_rose.py
 +++ b/gilded_rose.py
@@ -169,11 +175,12 @@ Run the same command with `--commit`:
 ```shell
 riktig-py extract-variable --experimental --file gilded_rose.py \
   --selection-pattern 'if (item\.name) != "Aged Brie" and' \
-  --new-name name --all --allow-fewer-evaluations --commit
+  --also 10:45-10:54 --also 12:24-12:33 --also 17:24-17:33 --also 24:16-24:25 \
+  --also 27:20-27:29 --also 28:24-28:33 --also 30:32-30:41 \
+  --new-name name --allow-fewer-evaluations --commit
 ```
 
 ```text
-all 8 occurrences in the function
 warning [fewer-evaluations]: The expression is now evaluated once where it was evaluated at each occurrence, so the program can behave differently.
 applied changes to 1 file(s)
 ```
@@ -211,8 +218,8 @@ git log -1 --format=%B
 Extract Variable across 1 file(s) (9 edit(s)).
 Behavior may change: relied on allowFewerEvaluations; warned fewer-evaluations.
 
-Refactor: extract-variable python gilded_rose.py:10:16-10:25 {"allOccurrences":true,"allowFewerEvaluations":true,"newName":"name"}
-Refactor-Tool: riktig-py 0.2.1
+Refactor: extract-variable python gilded_rose.py:10:16-10:25 {"additionalOccurrences":[{"end":{"column":54,"line":10},"file":"gilded_rose.py","start":{"column":45,"line":10}},{"end":{"column":33,"line":12},"file":"gilded_rose.py","start":{"column":24,"line":12}},{"end":{"column":33,"line":17},"file":"gilded_rose.py","start":{"column":24,"line":17}},{"end":{"column":25,"line":24},"file":"gilded_rose.py","start":{"column":16,"line":24}},{"end":{"column":29,"line":27},"file":"gilded_rose.py","start":{"column":20,"line":27}},{"end":{"column":33,"line":28},"file":"gilded_rose.py","start":{"column":24,"line":28}},{"end":{"column":41,"line":30},"file":"gilded_rose.py","start":{"column":32,"line":30}}],"allowFewerEvaluations":true,"newName":"name"}
+Refactor-Tool: riktig-py 0.3.0
 
 ```
 
