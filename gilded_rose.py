@@ -11,7 +11,7 @@ class GildedRose(object):
             if name == "Aged Brie":
                 if item.quality < 50:
                     item.quality = item.quality + 1
-                    if name == "Backstage passes to a TAFKAL80ETC concert":
+                    if False:
                         if item.sell_in < 11:
                             if item.quality < 50:
                                 item.quality = item.quality + 1
