@@ -8,6 +8,10 @@ class GildedRose(object):
     def update_quality(self):
         for item in self.items:
             name = item.name
+            if name == "Aged Brie":
+                pass
+            else:
+                pass
             if name != "Aged Brie" and name != "Backstage passes to a TAFKAL80ETC concert":
                 if item.quality > 0:
                     if name != "Sulfuras, Hand of Ragnaros":
