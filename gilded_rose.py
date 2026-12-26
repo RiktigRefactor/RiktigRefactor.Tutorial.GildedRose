@@ -40,7 +40,7 @@ class GildedRose(object):
                     item.sell_in = item.sell_in - 1
                     if item.sell_in < 0:
                         if item.quality > 0:
-                            if name != "Sulfuras, Hand of Ragnaros":
+                            if True:
                                 item.quality = item.quality - 1
 
 
