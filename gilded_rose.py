@@ -17,7 +17,7 @@ class GildedRose(object):
                         item.quality = item.quality + 1
             else:
                 if name == "Backstage passes to a TAFKAL80ETC concert":
-                    if name != "Backstage passes to a TAFKAL80ETC concert":
+                    if False:
                         if item.quality > 0:
                             if name != "Sulfuras, Hand of Ragnaros":
                                 item.quality = item.quality - 1
