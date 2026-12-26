@@ -9,7 +9,7 @@ class GildedRose(object):
         for item in self.items:
             name = item.name
             if name == "Aged Brie":
-                if name != "Aged Brie" and name != "Backstage passes to a TAFKAL80ETC concert":
+                if False:
                     if item.quality > 0:
                         if name != "Sulfuras, Hand of Ragnaros":
                             item.quality = item.quality - 1
