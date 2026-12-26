@@ -6,6 +6,7 @@ In README.md and tutorial/*.md, in order:
 - a `text` block after it is everything that it prints, and a `diff` block after it is a part of that;
 - a `python` block is in gilded_rose.py after the commands of its `##` section, or before them if its heading is
   "Before"; it may be dedented, and have a line `...` for lines that are left out;
+- a command that compares the code with `origin/solution` prints nothing;
 - a `json` block is a tool call that the MCP server accepts as it is.
 
 At the end, the reader's commits are those of the branch `solution`.
@@ -207,6 +208,8 @@ class Replay:
         exit_code, printed = self.reader.run(commands)
         if exit_code != 0 and not printed.startswith("refused ["):
             problem(f"exit code {exit_code}:\n{commands}{printed}")
+        elif "origin/solution" in commands and printed:
+            problem(f"the code is not that of the solution:\n{commands}{printed}")
         return printed
 
 
