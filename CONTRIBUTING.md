@@ -15,6 +15,10 @@ CI runs it on every push and every night, against the version of `riktig-py` tha
 
 It sees only files that Git knows, so `git add` a new page first.
 
+To try the tutorial with a `riktig-py` that is not published, give its npm package: `python scripts/replay.py --package riktig-py-1.2.3.tgz`.
+Only the code and the exit codes are checked then, not the texts on the pages.
+RiktigRefactor.FuzzTesting does so every night with the `main` of RiktigRefactor.Python.
+
 `./tidy-code` formats the files, and writes the real output into the `text` blocks that follow commands.
 Read the difference before you commit it.
 

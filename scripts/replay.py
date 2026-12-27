@@ -10,6 +10,9 @@ In README.md and tutorial/*.md, in order:
 - a `json` block is a tool call that the MCP server accepts as it is.
 
 At the end, the reader's commits are those of the branch `solution`.
+
+With `--package`, the reader installs that npm package of riktig-py instead of the published one. The pages show what the
+published one prints, so only the code, the exit codes, and the calls of tools are checked then.
 """
 
 import argparse
@@ -29,6 +32,7 @@ ORIGIN = WORK / "origin.git"
 CODE = "gilded_rose.py"
 DIRECTORY_ON_THE_PAGES = "/home/you/RiktigRefactor.Tutorial.GildedRose"
 READER_BRANCH = "my-refactoring"
+INSTALL = "npm install -g riktig-py"
 FENCED_BLOCK = re.compile(r"^```(\w+)\n(.*?)^```$", re.DOTALL | re.MULTILINE)
 HEADING = re.compile(r"^#+ .*$", re.MULTILINE)
 
@@ -151,9 +155,10 @@ def code_holds(code, excerpt):
 
 
 class Replay:
-    def __init__(self, reader, *, update, solution_exists):
+    def __init__(self, reader, *, update, solution_exists, package):
         self.reader = reader
         self.update = update
+        self.package = package
         self.solution_exists = solution_exists
         self.problems = []
 
@@ -181,9 +186,9 @@ class Replay:
             elif language == "text" and printed is not None:
                 if self.update:
                     return f"```text\n{printed}```"
-                if printed != content:
+                if printed != content and not self.package:
                     problem(f"the output is not the one on the page:\n{printed}")
-            elif language == "diff" and not holds(printed or "", content):
+            elif language == "diff" and not self.package and not holds(printed or "", content):
                 problem(f"the output does not hold this part:\n{content}\nIt is:\n{printed}")
             elif language == "python":
                 heading = HEADING.findall(section[: match.start()])[-1].lstrip("# ")
@@ -205,6 +210,8 @@ class Replay:
         if "origin/solution" in commands and not self.solution_exists:
             return ""
         print(textwrap.indent(commands, "    "), end="", flush=True)
+        if self.package:
+            commands = commands.replace(INSTALL, f"npm install -g '{self.package}'")
         exit_code, printed = self.reader.run(commands)
         if exit_code != 0 and not printed.startswith("refused ["):
             problem(f"exit code {exit_code}:\n{commands}{printed}")
@@ -213,14 +220,19 @@ class Replay:
         return printed
 
 
-def commits(reader, last):
-    """The subject and the code of each of the reader's commits, or of the same number of `solution`."""
+def commits(reader, last, package):
+    """The subject and the code of each of the reader's commits, or of the same number of `solution`; with a package,
+    which may write other subjects, only the code.
+    """
     count = git("rev-list", "--count", f"origin/main..{READER_BRANCH}", directory=reader.directory)
     log = git("log", f"-{count}", "--format=%H %s", last, directory=reader.directory)
     result = []
     for line in log.splitlines():
         commit, subject = line.split(" ", 1)
-        result.append((subject, git("rev-parse", f"{commit}:{CODE}", directory=reader.directory)))
+        subject_to_compare = None if package else subject
+        result.append(
+            (subject_to_compare, git("rev-parse", f"{commit}:{CODE}", directory=reader.directory))
+        )
     return result
 
 
@@ -230,7 +242,11 @@ def main():
     parser.add_argument(
         "--write-solution", action="store_true", help="make the local branch solution anew"
     )
+    parser.add_argument("--package", type=Path, help="the .tgz file of a riktig-py to try")
     options = parser.parse_args()
+    if options.package and (options.update or options.write_solution):
+        parser.error("--package only checks: the pages and the solution are for the published one.")
+    package = options.package and options.package.resolve(strict=True)
     if options.write_solution and git("status", "--porcelain"):
         sys.exit("Commit first: the branch solution starts at the last commit.")
 
@@ -239,7 +255,9 @@ def main():
     create_origin()
     solution_exists = solution_ref() is not None and not options.write_solution
     reader = Reader(as_yourself=options.write_solution)
-    replay = Replay(reader, update=options.update, solution_exists=solution_exists)
+    replay = Replay(reader, update=options.update, solution_exists=solution_exists, package=package)
+    if INSTALL not in (REPOSITORY / "README.md").read_text(encoding="utf-8"):
+        sys.exit(f"README.md does not say {INSTALL}, which --package replaces.")
     for page in [REPOSITORY / "README.md", *sorted((REPOSITORY / "tutorial").glob("*.md"))]:
         replay.follow(page)
 
@@ -248,14 +266,17 @@ def main():
         git("push", "--quiet", "--force", str(REPOSITORY), reader_head, directory=reader.directory)
     elif not solution_exists:
         replay.problems.append("there is no branch solution; run ./update-solution")
-    elif commits(reader, READER_BRANCH) != commits(reader, "origin/solution"):
+    elif commits(reader, READER_BRANCH, package) != commits(reader, "origin/solution", package):
         replay.problems.append("the branch solution has other commits; run ./update-solution")
 
     for problem in replay.problems:
         print(f"\n[problem] {problem}")
     if replay.problems:
         sys.exit(1)
-    print("\nThe pages are right.")
+    if package:
+        print("\nThe steps of the tutorial work with the package.")
+    else:
+        print("\nThe pages are right.")
 
 
 main()
